@@ -1,8 +1,12 @@
-"""GB Government AI Assistant — attractive Streamlit layout.
+"""GB Government AI Assistant — professional premium Streamlit layout.
 
-Functionality is identical to the original app.py: GROQ_API_KEY is read from
-Streamlit Secrets, the RAG pipeline is cached, and answers come from
-RAGPipeline.ask(). Only the presentation layer is upgraded.
+Clean modern AI-product design (Linear / ChatGPT / Perplexity inspired):
+off-white background, deep navy text, one restrained emerald accent,
+thin borders, generous whitespace, no emojis, no bright gradients.
+
+Functionality is identical to the original app.py: GROQ_API_KEY is read
+from Streamlit Secrets, the RAG pipeline is cached, and answers come
+from RAGPipeline.ask(). Only the presentation layer is redesigned.
 """
 
 import os
@@ -13,7 +17,7 @@ import streamlit as st
 # ---------------------------------------------------------------- page setup
 st.set_page_config(
     page_title="GB Government AI Assistant",
-    page_icon="🏔️",
+    page_icon=":material/landscape:",
     layout="centered",
     initial_sidebar_state="expanded",
 )
@@ -22,165 +26,233 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
 
-    html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
+    :root {
+        --ink: #0f1e33;          /* deep navy text */
+        --ink-soft: #475569;     /* secondary text */
+        --ink-faint: #94a3b8;    /* tertiary text */
+        --line: #e6e9ee;         /* thin borders */
+        --surface: #ffffff;
+        --bg: #fafaf8;           /* warm off-white */
+        --accent: #0e7a5f;       /* restrained emerald */
+        --accent-soft: #eef6f2;
+    }
+
+    html, body, [class*="css"] {
+        font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
+        color: var(--ink);
+    }
+    .stApp { background: var(--bg); }
 
     .block-container {
-        max-width: 880px;
-        padding-top: 1.6rem;
-        padding-bottom: 5rem;
+        max-width: 820px;
+        padding-top: 1.25rem;
+        padding-bottom: 6rem;
     }
 
     /* hide default Streamlit chrome */
-    #MainMenu, footer, header { visibility: hidden; }
+    #MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; }
+    div[data-testid="stToolbar"] { display: none; }
+
+    /* ---------- slim top bar ---------- */
+    .topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: .65rem 0 1rem;
+        border-bottom: 1px solid var(--line);
+        margin-bottom: 2.6rem;
+    }
+    .brand { display: flex; align-items: center; gap: .65rem; }
+    .brand .mark {
+        width: 34px; height: 34px; border-radius: 9px;
+        background: var(--ink);
+        display: flex; align-items: center; justify-content: center;
+        flex: none;
+    }
+    .brand .name {
+        font-size: .98rem; font-weight: 600; letter-spacing: -.01em;
+        color: var(--ink); line-height: 1.2;
+    }
+    .brand .sub {
+        font-size: .74rem; font-weight: 500; letter-spacing: .06em;
+        text-transform: uppercase; color: var(--ink-faint); line-height: 1.3;
+    }
+    .live-badge {
+        display: inline-flex; align-items: center; gap: .45rem;
+        font-size: .76rem; font-weight: 600; color: var(--accent);
+        background: var(--accent-soft);
+        border: 1px solid #d7e9df; border-radius: 999px;
+        padding: .3rem .75rem;
+    }
+    .live-badge .dot {
+        width: 7px; height: 7px; border-radius: 50%;
+        background: var(--accent);
+    }
 
     /* ---------- hero ---------- */
-    .hero {
-        background: linear-gradient(135deg, #062e4a 0%, #065f46 55%, #0ea371 100%);
-        border-radius: 22px;
-        padding: 2.1rem 2rem 1.7rem;
-        color: #ffffff;
-        box-shadow: 0 18px 40px rgba(6, 46, 74, .28);
-        margin-bottom: 1.1rem;
-        position: relative;
-        overflow: hidden;
-    }
-    .hero::after {
-        content: "🏔️";
-        position: absolute;
-        right: 1.2rem;
-        top: 50%;
-        transform: translateY(-50%);
-        font-size: 5.2rem;
-        opacity: .28;
-    }
-    .hero .kicker {
-        font-size: .78rem;
-        font-weight: 700;
-        letter-spacing: .22em;
-        text-transform: uppercase;
-        color: #a7f3d0;
-        margin-bottom: .45rem;
+    .hero { text-align: center; padding: .4rem 1rem 0; }
+    .hero .eyebrow {
+        font-size: .74rem; font-weight: 600; letter-spacing: .18em;
+        text-transform: uppercase; color: var(--accent);
+        margin-bottom: 1rem;
     }
     .hero h1 {
-        font-size: 2.15rem;
-        font-weight: 800;
-        line-height: 1.15;
-        margin: 0 0 .55rem;
-        color: #ffffff;
+        font-family: 'Newsreader', Georgia, serif;
+        font-size: 2.9rem; font-weight: 600; line-height: 1.12;
+        letter-spacing: -.015em; color: var(--ink);
+        margin: 0 0 1rem;
     }
     .hero p {
-        font-size: 1rem;
-        line-height: 1.55;
-        color: #e0f2fe;
-        margin: 0;
-        max-width: 34rem;
-    }
-    .hero .badges { margin-top: 1rem; }
-    .hero .badge {
-        display: inline-block;
-        background: rgba(255,255,255,.16);
-        border: 1px solid rgba(255,255,255,.35);
-        border-radius: 999px;
-        padding: .22rem .7rem;
-        font-size: .78rem;
-        font-weight: 600;
-        margin-right: .4rem;
-        color: #ffffff;
+        font-size: 1.02rem; line-height: 1.65; color: var(--ink-soft);
+        max-width: 34rem; margin: 0 auto;
     }
 
-    /* ---------- feature cards ---------- */
-    .cards { display: flex; gap: .8rem; margin: .4rem 0 1.2rem; flex-wrap: wrap; }
-    .card {
-        flex: 1 1 200px;
-        background: #f0fdf7;
-        border: 1px solid #bbf7d0;
-        border-radius: 16px;
-        padding: .95rem 1.05rem;
-    }
-    .card .icon { font-size: 1.35rem; }
-    .card h4 { margin: .35rem 0 .25rem; font-size: .95rem; color: #064e3b; }
-    .card p  { margin: 0; font-size: .85rem; line-height: 1.45; color: #3f6212; }
-
-    /* ---------- suggested questions ---------- */
+    /* ---------- suggested question pills ---------- */
     .suggest-label {
-        font-size: .82rem; font-weight: 700; letter-spacing: .08em;
-        text-transform: uppercase; color: #065f46; margin: .6rem 0 .45rem;
+        text-align: center;
+        font-size: .74rem; font-weight: 600; letter-spacing: .14em;
+        text-transform: uppercase; color: var(--ink-faint);
+        margin: 2.2rem 0 .9rem;
     }
     div[data-testid="stButton"] > button {
         width: 100%;
-        text-align: left;
-        background: #ffffff;
-        border: 1px solid #a7f3d0;
-        border-radius: 14px;
-        padding: .7rem .95rem;
-        font-size: .92rem;
-        color: #064e3b;
-        transition: all .15s ease;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: .55rem 1rem;
+        font-size: .88rem; font-weight: 500;
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgba(15, 30, 51, .04);
+        transition: border-color .15s ease, box-shadow .15s ease,
+                    transform .15s ease;
     }
     div[data-testid="stButton"] > button:hover {
-        border-color: #059669;
-        background: #ecfdf5;
-        color: #065f46;
+        border-color: #c9d4e2;
+        color: var(--ink);
+        box-shadow: 0 4px 14px rgba(15, 30, 51, .08);
         transform: translateY(-1px);
-        box-shadow: 0 6px 16px rgba(5,150,105,.15);
+    }
+    div[data-testid="stButton"] > button:active,
+    div[data-testid="stButton"] > button:focus:not(:active) {
+        border-color: var(--accent); color: var(--accent);
+        box-shadow: none;
     }
 
-    /* ---------- chat bubbles ---------- */
+    /* ---------- feature row: minimal text columns ---------- */
+    .features {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin: 3rem 0 .5rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--line);
+    }
+    .feature .icon { color: var(--accent); margin-bottom: .7rem; }
+    .feature h4 {
+        font-size: .92rem; font-weight: 600; color: var(--ink);
+        margin: 0 0 .35rem; letter-spacing: -.005em;
+    }
+    .feature p {
+        font-size: .86rem; line-height: 1.6; color: var(--ink-soft);
+        margin: 0;
+    }
+
+    /* ---------- chat ---------- */
     div[data-testid="stChatMessage"] {
-        border-radius: 18px;
-        padding: .9rem 1.05rem;
-        margin-bottom: .7rem;
-        border: 1px solid #e5e7eb;
-        box-shadow: 0 3px 10px rgba(15,23,42,.05);
+        border-radius: 16px;
+        padding: .95rem 1.15rem;
+        margin-bottom: .8rem;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        box-shadow: 0 1px 3px rgba(15, 30, 51, .04);
+        line-height: 1.65;
     }
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]) {
-        background: #eff6ff;
-        border-color: #bfdbfe;
+    div[data-testid="stChatMessage"]:has(
+        div[data-testid="stChatMessageAvatarUser"]) {
+        background: var(--ink);
+        border-color: var(--ink);
     }
-    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarAssistant"]) {
-        background: #f0fdf7;
-        border-color: #bbf7d0;
+    div[data-testid="stChatMessage"]:has(
+        div[data-testid="stChatMessageAvatarUser"]) * {
+        color: #f8fafc !important;
+    }
+    div[data-testid="stChatMessage"]:has(
+        div[data-testid="stChatMessageAvatarAssistant"]) {
+        background: var(--surface);
+        border-color: var(--line);
+    }
+    div[data-testid="stChatMessageAvatarAssistant"] {
+        background: var(--accent-soft) !important;
+        color: var(--accent) !important;
+    }
+    div[data-testid="stChatMessageAvatarUser"] {
+        background: rgba(255, 255, 255, .16) !important;
+        color: #ffffff !important;
+    }
+
+    /* rounded input with soft shadow */
+    div[data-testid="stChatInput"] {
+        border: 1px solid var(--line) !important;
+        border-radius: 18px !important;
+        background: var(--surface) !important;
+        box-shadow: 0 8px 28px rgba(15, 30, 51, .09) !important;
+        padding: .35rem .5rem;
     }
     div[data-testid="stChatInput"] textarea {
-        border-radius: 16px !important;
-        border: 1.5px solid #6ee7b7 !important;
-        font-size: 1rem !important;
+        font-size: .98rem !important; color: var(--ink) !important;
     }
+    div[data-testid="stBottomBlockContainer"] { background: transparent; }
 
-    /* ---------- sidebar ---------- */
+    /* ---------- sidebar: minimal, light ---------- */
     section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #062e4a 0%, #064e3b 100%);
+        background: #f4f4f1;
+        border-right: 1px solid var(--line);
     }
-    section[data-testid="stSidebar"] * { color: #e0f2fe !important; }
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3 { color: #ffffff !important; }
-    section[data-testid="stSidebar"] a { color: #6ee7b7 !important; }
-    section[data-testid="stSidebar"] hr { border-color: rgba(255,255,255,.25); }
-    .tech-badge {
-        display: inline-block;
-        background: rgba(255,255,255,.14);
-        border: 1px solid rgba(255,255,255,.3);
-        border-radius: 999px;
-        padding: .18rem .65rem;
-        font-size: .78rem;
-        font-weight: 600;
-        margin: 0 .3rem .45rem 0;
-        color: #ffffff;
+    section[data-testid="stSidebar"] .block-container { padding-top: 1.6rem; }
+    section[data-testid="stSidebar"] h2 {
+        font-size: .78rem; font-weight: 600; letter-spacing: .14em;
+        text-transform: uppercase; color: var(--ink-faint);
+        margin: 0 0 .7rem;
     }
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] li {
+        font-size: .9rem; line-height: 1.65; color: var(--ink-soft);
+    }
+    section[data-testid="stSidebar"] a {
+        color: var(--ink); font-weight: 500;
+        text-decoration: none; border-bottom: 1px solid #cbd5e1;
+    }
+    section[data-testid="stSidebar"] a:hover {
+        color: var(--accent); border-bottom-color: var(--accent);
+    }
+    section[data-testid="stSidebar"] hr {
+        border-color: var(--line); margin: 1.4rem 0;
+    }
+    .tech-list { list-style: none; padding: 0; margin: 0; }
+    .tech-list li {
+        display: flex; justify-content: space-between;
+        padding: .42rem 0; border-bottom: 1px solid var(--line);
+        font-size: .88rem;
+    }
+    .tech-list li:last-child { border-bottom: none; }
+    .tech-list .k { color: var(--ink); font-weight: 500; }
+    .tech-list .v { color: var(--ink-faint); }
 
     /* ---------- footer ---------- */
     .app-footer {
         text-align: center;
-        margin-top: 2.2rem;
-        padding-top: 1.1rem;
-        border-top: 1px solid #d1fae5;
-        font-size: .88rem;
-        color: #4b5563;
-        line-height: 1.6;
+        margin-top: 3rem; padding-top: 1.4rem;
+        border-top: 1px solid var(--line);
+        font-size: .84rem; color: var(--ink-faint); line-height: 1.7;
     }
-    .app-footer strong { color: #065f46; }
+    .app-footer .credit { color: var(--ink-soft); font-weight: 500; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 640px) {
+        .hero h1 { font-size: 2.05rem; }
+        .features { grid-template-columns: 1fr; gap: 1.4rem; }
+        .brand .sub { display: none; }
+        .block-container { padding-left: 1rem; padding-right: 1rem; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -200,61 +272,72 @@ def load_pipeline():
 
 # ------------------------------------------------------------------- sidebar
 with st.sidebar:
-    st.markdown("## 🏔️ About")
+    st.markdown("## About")
     st.markdown(
         "The **GB Government AI Assistant** answers questions about the "
         "Government of Gilgit-Baltistan — departments, services, jobs, "
-        "laws and more — using official government information."
+        "laws and more — grounded in official government information."
     )
     st.markdown("---")
-    st.markdown("### 🛠️ Tech Stack")
+    st.markdown("## Technology")
     st.markdown(
-        "".join(
-            f'<span class="tech-badge">{tech}</span>'
-            for tech in [
-                "Python", "RAG", "FAISS", "Embeddings",
-                "Groq LLM", "Streamlit", "Prompt Engineering",
-            ]
-        ),
+        """
+        <ul class="tech-list">
+            <li><span class="k">Language</span><span class="v">Python</span></li>
+            <li><span class="k">Retrieval</span><span class="v">RAG · FAISS</span></li>
+            <li><span class="k">Embeddings</span><span class="v">BGE-M3</span></li>
+            <li><span class="k">Generation</span><span class="v">Groq LLM</span></li>
+            <li><span class="k">Interface</span><span class="v">Streamlit</span></li>
+        </ul>
+        """,
         unsafe_allow_html=True,
     )
     st.markdown("---")
-    st.markdown("### 🔗 Links")
+    st.markdown("## Links")
     st.markdown(
-        "- [Official GB Government website](https://www.gilgitbaltistan.gov.pk/)\n"
-        "- [GitHub repository](https://github.com/syadabrar985-ship-it/gb-government-rag-chatbot)\n"
-        "- [Developer on LinkedIn](https://www.linkedin.com/in/syed-abrar-hussain-shah-335345417/)"
+        "[Official GB Government website](https://www.gilgitbaltistan.gov.pk/)  \n"
+        "[GitHub repository](https://github.com/syadabrar985-ship-it/gb-government-rag-chatbot)  \n"
+        "[Developer on LinkedIn](https://www.linkedin.com/in/syed-abrar-hussain-shah-335345417/)"
     )
     st.markdown("---")
-    if st.button("🗑️ Clear conversation"):
+    if st.button("Clear conversation"):
         st.session_state.messages = []
         st.rerun()
+
+# ------------------------------------------------------------------- top bar
+st.markdown(
+    """
+    <div class="topbar">
+        <div class="brand">
+            <div class="mark">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                     xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M3 19 L9.5 7 L13 13 L15.5 9.5 L21 19 Z"
+                          fill="#ffffff"/>
+                    <path d="M9.5 7 L11.2 10.2 L9.5 11.4 L7.9 10.1 Z"
+                          fill="#0e7a5f"/>
+                </svg>
+            </div>
+            <div>
+                <div class="name">GB Government AI Assistant</div>
+                <div class="sub">Gilgit-Baltistan · Pakistan</div>
+            </div>
+        </div>
+        <span class="live-badge"><span class="dot"></span>Live</span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # ---------------------------------------------------------------------- hero
 st.markdown(
     """
     <div class="hero">
-        <div class="kicker">Gilgit-Baltistan · Pakistan</div>
-        <h1>GB Government<br>AI Assistant</h1>
-        <p>Ask anything about the Government of Gilgit-Baltistan —
-        departments, public services, jobs, laws and official information,
-        answered instantly from trusted sources.</p>
-        <div class="badges">
-            <span class="badge">⚡ Instant answers</span>
-            <span class="badge">🏛️ Official data</span>
-            <span class="badge">🤖 RAG + LLM</span>
-        </div>
-    </div>
-    <div class="cards">
-        <div class="card"><div class="icon">🏛️</div>
-            <h4>Departments &amp; Services</h4>
-            <p>Government departments, offices and citizen services.</p></div>
-        <div class="card"><div class="icon">💼</div>
-            <h4>Jobs &amp; News</h4>
-            <p>Latest government jobs, announcements and updates.</p></div>
-        <div class="card"><div class="icon">⚖️</div>
-            <h4>Laws &amp; Acts</h4>
-            <p>Rules, acts and governance information.</p></div>
+        <div class="eyebrow">Official information, instantly</div>
+        <h1>Ask anything about<br>Gilgit-Baltistan</h1>
+        <p>Departments, public services, jobs, laws and official
+        information — answered in seconds from trusted government
+        sources, not guesswork.</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -273,7 +356,7 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 
 for message in st.session_state.messages:
-    avatar = "🧑" if message["role"] == "user" else "🏔️"
+    avatar = ":material/person:" if message["role"] == "user" else ":material/landscape:"
     with st.chat_message(message["role"], avatar=avatar):
         st.markdown(message["content"])
 
@@ -281,7 +364,7 @@ for message in st.session_state.messages:
 suggested_question = None
 if not st.session_state.messages:
     st.markdown(
-        '<div class="suggest-label">💡 Try asking</div>',
+        '<div class="suggest-label">Try asking</div>',
         unsafe_allow_html=True,
     )
     suggestions = [
@@ -296,17 +379,69 @@ if not st.session_state.messages:
             if st.button(suggestion, key=f"suggestion_{index}"):
                 suggested_question = suggestion
 
+    # ---------------------------------------------------------- feature row
+    st.markdown(
+        """
+        <div class="features">
+            <div class="feature">
+                <div class="icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 21h18"/><path d="M5 21V10"/>
+                        <path d="M19 21V10"/><path d="M9 21v-6"/>
+                        <path d="M15 21v-6"/>
+                        <path d="M2.5 10 12 3l9.5 7z"/>
+                    </svg>
+                </div>
+                <h4>Departments &amp; Services</h4>
+                <p>Government departments, offices and the citizen
+                services they provide.</p>
+            </div>
+            <div class="feature">
+                <div class="icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="7.5" width="18" height="12.5" rx="2"/>
+                        <path d="M9 7.5V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v1.5"/>
+                        <path d="M3 13h18"/>
+                    </svg>
+                </div>
+                <h4>Jobs &amp; News</h4>
+                <p>The latest government vacancies, announcements and
+                official updates.</p>
+            </div>
+            <div class="feature">
+                <div class="icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="1.7"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3v18"/><path d="M5 21h14"/>
+                        <path d="M12 6 6 6l-2.5 6a3.5 3.5 0 0 0 7 0L8 6"/>
+                        <path d="M12 6l6 0 2.5 6a3.5 3.5 0 0 1-7 0L16 6"/>
+                    </svg>
+                </div>
+                <h4>Laws &amp; Acts</h4>
+                <p>Rules, acts and governance information, explained
+                clearly.</p>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 # ------------------------------------------------------------------- ask flow
 question = st.chat_input("Ask a question about Gilgit-Baltistan...")
 question = question or suggested_question
 
 if question:
-    with st.chat_message("user", avatar="🧑"):
+    with st.chat_message("user", avatar=":material/person:"):
         st.markdown(question)
     st.session_state.messages.append({"role": "user", "content": question})
 
-    with st.chat_message("assistant", avatar="🏔️"):
-        with st.spinner("🔎 Searching official information and generating an answer..."):
+    with st.chat_message("assistant", avatar=":material/landscape:"):
+        with st.spinner("Searching official information..."):
             try:
                 answer = pipeline.ask(question)
                 st.markdown(answer)
@@ -321,8 +456,7 @@ if question:
 st.markdown(
     """
     <div class="app-footer">
-        Built by <strong>Syed Abrar Hussain Shah</strong>, an aspiring AI
-        engineer from Skardu, Gilgit-Baltistan.<br>
+        <span class="credit">Built by Syed Abrar Hussain Shah — Aspiring AI Engineer</span><br>
         Answers are generated from official Government of Gilgit-Baltistan
         information. Please verify important details on the official website.
     </div>
