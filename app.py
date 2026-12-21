@@ -156,51 +156,136 @@ st.markdown(
         margin: 0;
     }
 
-    /* ---------- chat ---------- */
+    /* ---------- chat: forced high-contrast (theme-proof) ---------- */
+    :root { color-scheme: light; }
+    .stApp,
+    div[data-testid="stAppViewContainer"],
+    div[data-testid="stMain"],
+    section[data-testid="stMain"] {
+        background: var(--bg) !important;
+        color: #0f1e33 !important;
+    }
+
+    /* Assistant bubble is the default: white surface, navy text.
+       Force every descendant (Streamlit markdown p/span/li/strong/a/code)
+       so a dark Streamlit theme can never leave light text on white. */
     div[data-testid="stChatMessage"] {
         border-radius: 16px;
         padding: .95rem 1.15rem;
         margin-bottom: .8rem;
-        border: 1px solid var(--line);
-        background: var(--surface);
+        border: 1px solid var(--line) !important;
+        background: #ffffff !important;
+        color: #0f1e33 !important;
         box-shadow: 0 1px 3px rgba(15, 30, 51, .04);
         line-height: 1.65;
     }
+    div[data-testid="stChatMessage"]
+        :is(p, span, li, strong, em, a, code, div[data-testid="stMarkdownContainer"]) {
+        color: #0f1e33 !important;
+    }
+    div[data-testid="stChatMessage"] a {
+        color: #0e7a5f !important;
+        text-decoration: underline;
+    }
+
+    /* User bubble: navy surface, white text on every descendant.
+       Multiple avatar selectors cover Streamlit version differences. */
     div[data-testid="stChatMessage"]:has(
-        div[data-testid="stChatMessageAvatarUser"]) {
-        background: var(--ink);
-        border-color: var(--ink);
+        div[data-testid="stChatMessageAvatarUser"]),
+    div[data-testid="stChatMessage"]:has(
+        [data-testid*="AvatarUser"]),
+    div[data-testid="stChatMessage"]:has(img[alt="user avatar"]) {
+        background: #0f1e33 !important;
+        border-color: #0f1e33 !important;
+        color: #ffffff !important;
     }
     div[data-testid="stChatMessage"]:has(
-        div[data-testid="stChatMessageAvatarUser"]) * {
-        color: #f8fafc !important;
+            div[data-testid="stChatMessageAvatarUser"])
+        :is(p, span, li, strong, em, a, code, div[data-testid="stMarkdownContainer"]),
+    div[data-testid="stChatMessage"]:has([data-testid*="AvatarUser"])
+        :is(p, span, li, strong, em, a, code, div[data-testid="stMarkdownContainer"]),
+    div[data-testid="stChatMessage"]:has(img[alt="user avatar"])
+        :is(p, span, li, strong, em, a, code, div[data-testid="stMarkdownContainer"]) {
+        color: #ffffff !important;
     }
+
+    div[data-testid="stChatMessageAvatarAssistant"],
     div[data-testid="stChatMessage"]:has(
-        div[data-testid="stChatMessageAvatarAssistant"]) {
-        background: var(--surface);
-        border-color: var(--line);
-    }
-    div[data-testid="stChatMessageAvatarAssistant"] {
+        div[data-testid="stChatMessageAvatarAssistant"])
+        div[data-testid="stChatMessageAvatarAssistant"] {
         background: var(--accent-soft) !important;
         color: var(--accent) !important;
     }
     div[data-testid="stChatMessageAvatarUser"] {
-        background: rgba(255, 255, 255, .16) !important;
+        background: rgba(255, 255, 255, .18) !important;
         color: #ffffff !important;
     }
+    div[data-testid="stChatMessageAvatarAssistant"] :is(svg, span),
+    div[data-testid="stChatMessageAvatarUser"] :is(svg, span) {
+        color: inherit !important;
+        fill: currentColor !important;
+    }
 
-    /* rounded input with soft shadow */
+    /* Spinner / status text stays navy on the off-white background */
+    div[data-testid="stSpinner"] :is(p, span, div) {
+        color: #0f1e33 !important;
+    }
+
+    /* ---------- chat input: light band, navy text, visible send ---------- */
+    div[data-testid="stBottom"],
+    div[data-testid="stBottom"] > div,
+    div[data-testid="stBottomBlockContainer"],
+    div[data-testid="stBottomBlockContainer"] > div {
+        background: #fafaf8 !important;
+        color: #0f1e33 !important;
+    }
     div[data-testid="stChatInput"] {
-        border: 1px solid var(--line) !important;
+        border: 1px solid #d8dee8 !important;
         border-radius: 18px !important;
-        background: var(--surface) !important;
-        box-shadow: 0 8px 28px rgba(15, 30, 51, .09) !important;
+        background: #ffffff !important;
+        color: #0f1e33 !important;
+        box-shadow: 0 8px 28px rgba(15, 30, 51, .10) !important;
         padding: .35rem .5rem;
     }
-    div[data-testid="stChatInput"] textarea {
-        font-size: .98rem !important; color: var(--ink) !important;
+    div[data-testid="stChatInput"] > div,
+    div[data-testid="stChatInput"] div[data-baseweb="textarea"],
+    div[data-testid="stChatInput"] div[data-baseweb="base-input"] {
+        background: #ffffff !important;
+        color: #0f1e33 !important;
     }
-    div[data-testid="stBottomBlockContainer"] { background: transparent; }
+    div[data-testid="stChatInput"] textarea {
+        background: #ffffff !important;
+        font-size: .98rem !important;
+        color: #0f1e33 !important;
+        caret-color: #0e7a5f !important;
+    }
+    div[data-testid="stChatInput"] textarea::placeholder {
+        color: #64748b !important;
+        opacity: 1 !important;
+    }
+    /* Send button: solid navy disc, white arrow, visible even disabled */
+    div[data-testid="stChatInput"] button,
+    button[data-testid="stChatInputSubmitButton"],
+    div[data-testid="stChatInput"] button[aria-label="Submit"],
+    div[data-testid="stChatInput"] button[kind="primary"] {
+        background: #0f1e33 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 999px !important;
+        opacity: 1 !important;
+    }
+    div[data-testid="stChatInput"] button:hover:not(:disabled) {
+        background: #0e7a5f !important;
+    }
+    div[data-testid="stChatInput"] button:disabled {
+        background: #94a3b8 !important;
+        color: #ffffff !important;
+        opacity: .75 !important;
+    }
+    div[data-testid="stChatInput"] button :is(svg, span) {
+        color: #ffffff !important;
+        fill: #ffffff !important;
+    }
 
     /* ---------- sidebar: minimal, light ---------- */
     section[data-testid="stSidebar"] {
@@ -356,7 +441,7 @@ if "messages" not in st.session_state:
     st.session_state.messages = []
 
 for message in st.session_state.messages:
-    avatar = ":material/person:" if message["role"] == "user" else ":material/landscape:"
+    avatar = "user" if message["role"] == "user" else "assistant"
     with st.chat_message(message["role"], avatar=avatar):
         st.markdown(message["content"])
 
@@ -436,11 +521,11 @@ question = st.chat_input("Ask a question about Gilgit-Baltistan...")
 question = question or suggested_question
 
 if question:
-    with st.chat_message("user", avatar=":material/person:"):
+    with st.chat_message("user", avatar="user"):
         st.markdown(question)
     st.session_state.messages.append({"role": "user", "content": question})
 
-    with st.chat_message("assistant", avatar=":material/landscape:"):
+    with st.chat_message("assistant", avatar="assistant"):
         with st.spinner("Searching official information..."):
             try:
                 answer = pipeline.ask(question)
