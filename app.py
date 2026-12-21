@@ -1,8 +1,7 @@
-"""GB Government AI Assistant — professional premium Streamlit layout.
+"""GB Government AI Assistant — dark navy + gold premium Streamlit layout.
 
-Clean modern AI-product design (Linear / ChatGPT / Perplexity inspired):
-off-white background, deep navy text, one restrained emerald accent,
-thin borders, generous whitespace, no emojis, no bright gradients.
+Rich dark navy panels, restrained gold accents, elegant serif headline,
+thin gold borders, glass surfaces, no emojis.
 
 Functionality is identical to the original app.py: GROQ_API_KEY is read
 from Streamlit Secrets, the RAG pipeline is cached, and answers come
@@ -25,200 +24,229 @@ st.set_page_config(
 # ------------------------------------------------------------- custom styling
 st.markdown(
     """
+
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500;1,6..72,600&display=swap');
 
     :root {
-        --ink: #0f1e33;          /* deep navy text */
-        --ink-soft: #475569;     /* secondary text */
-        --ink-faint: #94a3b8;    /* tertiary text */
-        --line: #e6e9ee;         /* thin borders */
-        --surface: #ffffff;
-        --bg: #fafaf8;           /* warm off-white */
-        --accent: #0e7a5f;       /* restrained emerald */
-        --accent-soft: #eef6f2;
+        color-scheme: dark;
+        --bg: #071426;
+        --panel: #0a1d38;
+        --panel-2: #0d2445;
+        --sidebar: #050f1f;
+        --gold: #c9a227;
+        --gold-light: #e5c15c;
+        --gold-soft: rgba(201, 162, 39, .14);
+        --gold-line: rgba(201, 162, 39, .32);
+        --text: #f7f3e8;
+        --white: #ffffff;
+        --muted: #aebbd0;
+        --faint: #8494ad;
     }
 
     html, body, [class*="css"] {
         font-family: 'Inter', -apple-system, 'Segoe UI', sans-serif;
-        color: var(--ink);
+        color: var(--text) !important;
     }
-    .stApp { background: var(--bg); }
+
+    .stApp,
+    div[data-testid="stAppViewContainer"],
+    div[data-testid="stMain"],
+    section[data-testid="stMain"] {
+        background:
+            radial-gradient(900px 480px at 50% -120px, rgba(201,162,39,.16), rgba(7,20,38,0) 62%),
+            radial-gradient(700px 520px at 105% 30%, rgba(24,58,107,.55), rgba(7,20,38,0) 65%),
+            #071426 !important;
+        color: var(--text) !important;
+    }
 
     .block-container {
-        max-width: 820px;
+        max-width: 840px;
         padding-top: 1.25rem;
-        padding-bottom: 6rem;
+        padding-bottom: 6.5rem;
     }
 
-    /* hide default Streamlit chrome */
     #MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; }
     div[data-testid="stToolbar"] { display: none; }
 
     /* ---------- slim top bar ---------- */
     .topbar {
         display: flex; align-items: center; justify-content: space-between;
-        padding: .65rem 0 1rem;
-        border-bottom: 1px solid var(--line);
-        margin-bottom: 2.6rem;
+        padding: .7rem 0 1.1rem;
+        border-bottom: 1px solid var(--gold-line);
+        margin-bottom: 3rem;
     }
-    .brand { display: flex; align-items: center; gap: .65rem; }
+    .brand { display: flex; align-items: center; gap: .75rem; }
     .brand .mark {
-        width: 34px; height: 34px; border-radius: 9px;
-        background: var(--ink);
+        width: 38px; height: 38px; border-radius: 10px;
+        background: linear-gradient(145deg, #10294d, #081a33);
+        border: 1px solid var(--gold-line);
+        box-shadow: 0 0 0 1px rgba(0,0,0,.25), 0 8px 22px rgba(0,0,0,.35);
         display: flex; align-items: center; justify-content: center;
         flex: none;
     }
     .brand .name {
-        font-size: .98rem; font-weight: 600; letter-spacing: -.01em;
-        color: var(--ink); line-height: 1.2;
+        font-size: 1rem; font-weight: 600; letter-spacing: -.01em;
+        color: var(--white) !important; line-height: 1.2;
     }
     .brand .sub {
-        font-size: .74rem; font-weight: 500; letter-spacing: .06em;
-        text-transform: uppercase; color: var(--ink-faint); line-height: 1.3;
+        font-size: .72rem; font-weight: 600; letter-spacing: .12em;
+        text-transform: uppercase; color: var(--gold-light) !important;
+        line-height: 1.35;
     }
     .live-badge {
         display: inline-flex; align-items: center; gap: .45rem;
-        font-size: .76rem; font-weight: 600; color: var(--accent);
-        background: var(--accent-soft);
-        border: 1px solid #d7e9df; border-radius: 999px;
-        padding: .3rem .75rem;
+        font-size: .76rem; font-weight: 600; letter-spacing: .04em;
+        color: var(--gold-light) !important;
+        background: rgba(201,162,39,.08);
+        border: 1px solid var(--gold);
+        border-radius: 999px;
+        padding: .32rem .8rem;
     }
     .live-badge .dot {
         width: 7px; height: 7px; border-radius: 50%;
-        background: var(--accent);
+        background: var(--gold-light);
+        box-shadow: 0 0 8px rgba(229,193,92,.9);
     }
 
     /* ---------- hero ---------- */
     .hero { text-align: center; padding: .4rem 1rem 0; }
     .hero .eyebrow {
-        font-size: .74rem; font-weight: 600; letter-spacing: .18em;
-        text-transform: uppercase; color: var(--accent);
-        margin-bottom: 1rem;
+        font-size: .74rem; font-weight: 700; letter-spacing: .22em;
+        text-transform: uppercase; color: var(--gold-light) !important;
+        margin-bottom: 1.1rem;
+    }
+    .hero .eyebrow::before, .hero .eyebrow::after {
+        content: ""; display: inline-block; vertical-align: middle;
+        width: 34px; height: 1px; background: var(--gold);
+        opacity: .65; margin: 0 .8rem;
     }
     .hero h1 {
         font-family: 'Newsreader', Georgia, serif;
-        font-size: 2.9rem; font-weight: 600; line-height: 1.12;
-        letter-spacing: -.015em; color: var(--ink);
-        margin: 0 0 1rem;
+        font-size: 3.15rem; font-weight: 600; line-height: 1.1;
+        letter-spacing: -.015em; color: var(--white) !important;
+        margin: 0 0 1.1rem;
+    }
+    .hero h1 .gold {
+        color: var(--gold-light) !important;
+        font-style: italic;
     }
     .hero p {
-        font-size: 1.02rem; line-height: 1.65; color: var(--ink-soft);
+        font-size: 1.02rem; line-height: 1.7; color: var(--muted) !important;
         max-width: 34rem; margin: 0 auto;
     }
 
-    /* ---------- suggested question pills ---------- */
+    /* ---------- suggested chips / buttons ---------- */
     .suggest-label {
         text-align: center;
-        font-size: .74rem; font-weight: 600; letter-spacing: .14em;
-        text-transform: uppercase; color: var(--ink-faint);
-        margin: 2.2rem 0 .9rem;
+        font-size: .74rem; font-weight: 700; letter-spacing: .18em;
+        text-transform: uppercase; color: var(--faint) !important;
+        margin: 2.4rem 0 1rem;
     }
     div[data-testid="stButton"] > button {
         width: 100%;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        padding: .55rem 1rem;
-        font-size: .88rem; font-weight: 500;
-        color: var(--ink);
-        box-shadow: 0 1px 2px rgba(15, 30, 51, .04);
-        transition: border-color .15s ease, box-shadow .15s ease,
-                    transform .15s ease;
+        background: rgba(13, 36, 69, .72) !important;
+        border: 1px solid var(--gold-line) !important;
+        border-radius: 999px !important;
+        padding: .6rem 1.05rem !important;
+        font-size: .88rem !important; font-weight: 500 !important;
+        color: var(--text) !important;
+        box-shadow: 0 6px 20px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05) !important;
+        backdrop-filter: blur(8px);
+        transition: background .18s ease, color .18s ease,
+                    border-color .18s ease, transform .18s ease;
+    }
+    div[data-testid="stButton"] > button :is(p, span, div) {
+        color: inherit !important;
     }
     div[data-testid="stButton"] > button:hover {
-        border-color: #c9d4e2;
-        color: var(--ink);
-        box-shadow: 0 4px 14px rgba(15, 30, 51, .08);
+        background: var(--gold) !important;
+        border-color: var(--gold-light) !important;
+        color: #071426 !important;
         transform: translateY(-1px);
     }
     div[data-testid="stButton"] > button:active,
     div[data-testid="stButton"] > button:focus:not(:active) {
-        border-color: var(--accent); color: var(--accent);
-        box-shadow: none;
+        background: var(--gold-light) !important;
+        border-color: var(--gold-light) !important;
+        color: #071426 !important;
+        box-shadow: 0 0 0 3px rgba(201,162,39,.25) !important;
     }
 
-    /* ---------- feature row: minimal text columns ---------- */
+    /* ---------- feature columns: dark glass panels ---------- */
     .features {
         display: grid; grid-template-columns: repeat(3, 1fr);
-        gap: 2rem;
+        gap: 1rem;
         margin: 3rem 0 .5rem;
         padding-top: 2rem;
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--gold-line);
     }
-    .feature .icon { color: var(--accent); margin-bottom: .7rem; }
+    .feature {
+        background: rgba(10, 29, 56, .66);
+        border: 1px solid rgba(201,162,39,.22);
+        border-radius: 16px;
+        padding: 1.25rem 1.2rem;
+        box-shadow: 0 14px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.04);
+        backdrop-filter: blur(10px);
+    }
+    .feature .icon { color: var(--gold-light) !important; margin-bottom: .8rem; }
     .feature h4 {
-        font-size: .92rem; font-weight: 600; color: var(--ink);
-        margin: 0 0 .35rem; letter-spacing: -.005em;
+        font-size: .94rem; font-weight: 600; color: var(--white) !important;
+        margin: 0 0 .4rem; letter-spacing: -.005em;
     }
     .feature p {
-        font-size: .86rem; line-height: 1.6; color: var(--ink-soft);
+        font-size: .86rem; line-height: 1.65; color: var(--muted) !important;
         margin: 0;
     }
 
-    /* ---------- chat: forced high-contrast (theme-proof) ---------- */
-    :root { color-scheme: light; }
-    .stApp,
-    div[data-testid="stAppViewContainer"],
-    div[data-testid="stMain"],
-    section[data-testid="stMain"] {
-        background: var(--bg) !important;
-        color: #0f1e33 !important;
-    }
-
-    /* Assistant bubble is the default: white surface, navy text.
-       Force every descendant (Streamlit markdown p/span/li/strong/a/code)
-       so a dark Streamlit theme can never leave light text on white. */
+    /* ---------- chat: forced contrast, theme-proof ---------- */
+    /* Assistant: dark panel, white text, gold left border */
     div[data-testid="stChatMessage"] {
         border-radius: 16px;
         padding: .95rem 1.15rem;
-        margin-bottom: .8rem;
-        border: 1px solid var(--line) !important;
-        background: #ffffff !important;
-        color: #0f1e33 !important;
-        box-shadow: 0 1px 3px rgba(15, 30, 51, .04);
+        margin-bottom: .85rem;
+        border: 1px solid rgba(201,162,39,.24) !important;
+        border-left: 3px solid var(--gold) !important;
+        background: rgba(10, 29, 56, .88) !important;
+        color: var(--white) !important;
+        box-shadow: 0 12px 30px rgba(0,0,0,.30);
         line-height: 1.65;
     }
     div[data-testid="stChatMessage"]
-        :is(p, span, li, strong, em, a, code, div[data-testid="stMarkdownContainer"]) {
-        color: #0f1e33 !important;
+        :is(p, span, li, strong, em, code, div[data-testid="stMarkdownContainer"]) {
+        color: var(--white) !important;
     }
     div[data-testid="stChatMessage"] a {
-        color: #0e7a5f !important;
+        color: var(--gold-light) !important;
         text-decoration: underline;
     }
 
-    /* User bubble: navy surface, white text on every descendant.
-       Multiple avatar selectors cover Streamlit version differences. */
-    div[data-testid="stChatMessage"]:has(
-        div[data-testid="stChatMessageAvatarUser"]),
-    div[data-testid="stChatMessage"]:has(
-        [data-testid*="AvatarUser"]),
+    /* User: solid gold, navy text on every descendant */
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"]),
+    div[data-testid="stChatMessage"]:has([data-testid*="AvatarUser"]),
     div[data-testid="stChatMessage"]:has(img[alt="user avatar"]) {
-        background: #0f1e33 !important;
-        border-color: #0f1e33 !important;
-        color: #ffffff !important;
+        background: var(--gold) !important;
+        border: 1px solid var(--gold-light) !important;
+        border-left: 3px solid var(--gold-light) !important;
+        color: #071426 !important;
     }
-    div[data-testid="stChatMessage"]:has(
-            div[data-testid="stChatMessageAvatarUser"])
+    div[data-testid="stChatMessage"]:has(div[data-testid="stChatMessageAvatarUser"])
         :is(p, span, li, strong, em, a, code, div[data-testid="stMarkdownContainer"]),
     div[data-testid="stChatMessage"]:has([data-testid*="AvatarUser"])
         :is(p, span, li, strong, em, a, code, div[data-testid="stMarkdownContainer"]),
     div[data-testid="stChatMessage"]:has(img[alt="user avatar"])
         :is(p, span, li, strong, em, a, code, div[data-testid="stMarkdownContainer"]) {
-        color: #ffffff !important;
+        color: #071426 !important;
     }
 
-    div[data-testid="stChatMessageAvatarAssistant"],
-    div[data-testid="stChatMessage"]:has(
-        div[data-testid="stChatMessageAvatarAssistant"])
-        div[data-testid="stChatMessageAvatarAssistant"] {
-        background: var(--accent-soft) !important;
-        color: var(--accent) !important;
+    div[data-testid="stChatMessageAvatarAssistant"] {
+        background: var(--gold-soft) !important;
+        border: 1px solid var(--gold-line) !important;
+        color: var(--gold-light) !important;
     }
     div[data-testid="stChatMessageAvatarUser"] {
-        background: rgba(255, 255, 255, .18) !important;
-        color: #ffffff !important;
+        background: #071426 !important;
+        color: var(--gold-light) !important;
     }
     div[data-testid="stChatMessageAvatarAssistant"] :is(svg, span),
     div[data-testid="stChatMessageAvatarUser"] :is(svg, span) {
@@ -226,115 +254,149 @@ st.markdown(
         fill: currentColor !important;
     }
 
-    /* Spinner / status text stays navy on the off-white background */
     div[data-testid="stSpinner"] :is(p, span, div) {
-        color: #0f1e33 !important;
+        color: var(--gold-light) !important;
     }
+    div[data-testid="stAlert"] {
+        background: rgba(10,29,56,.92) !important;
+        border: 1px solid var(--gold-line) !important;
+        color: var(--white) !important;
+    }
+    div[data-testid="stAlert"] :is(p, span, div) { color: var(--white) !important; }
 
-    /* ---------- chat input: light band, navy text, visible send ---------- */
+    /* ---------- chat input: dark navy band, gold border/send ---------- */
     div[data-testid="stBottom"],
     div[data-testid="stBottom"] > div,
     div[data-testid="stBottomBlockContainer"],
     div[data-testid="stBottomBlockContainer"] > div {
-        background: #fafaf8 !important;
-        color: #0f1e33 !important;
+        background: #071426 !important;
+        color: var(--white) !important;
     }
     div[data-testid="stChatInput"] {
-        border: 1px solid #d8dee8 !important;
+        border: 1px solid var(--gold) !important;
         border-radius: 18px !important;
-        background: #ffffff !important;
-        color: #0f1e33 !important;
-        box-shadow: 0 8px 28px rgba(15, 30, 51, .10) !important;
+        background: #0a1d38 !important;
+        color: var(--white) !important;
+        box-shadow: 0 14px 38px rgba(0,0,0,.45), 0 0 0 3px rgba(201,162,39,.10) !important;
         padding: .35rem .5rem;
     }
     div[data-testid="stChatInput"] > div,
     div[data-testid="stChatInput"] div[data-baseweb="textarea"],
     div[data-testid="stChatInput"] div[data-baseweb="base-input"] {
-        background: #ffffff !important;
-        color: #0f1e33 !important;
+        background: #0a1d38 !important;
+        color: var(--white) !important;
     }
     div[data-testid="stChatInput"] textarea {
-        background: #ffffff !important;
+        background: #0a1d38 !important;
         font-size: .98rem !important;
-        color: #0f1e33 !important;
-        caret-color: #0e7a5f !important;
+        color: var(--white) !important;
+        caret-color: var(--gold-light) !important;
     }
     div[data-testid="stChatInput"] textarea::placeholder {
-        color: #64748b !important;
+        color: #8fa0b8 !important;
         opacity: 1 !important;
     }
-    /* Send button: solid navy disc, white arrow, visible even disabled */
     div[data-testid="stChatInput"] button,
     button[data-testid="stChatInputSubmitButton"],
     div[data-testid="stChatInput"] button[aria-label="Submit"],
     div[data-testid="stChatInput"] button[kind="primary"] {
-        background: #0f1e33 !important;
-        color: #ffffff !important;
+        background: var(--gold) !important;
+        color: #071426 !important;
         border: none !important;
         border-radius: 999px !important;
         opacity: 1 !important;
     }
     div[data-testid="stChatInput"] button:hover:not(:disabled) {
-        background: #0e7a5f !important;
+        background: var(--gold-light) !important;
     }
     div[data-testid="stChatInput"] button:disabled {
-        background: #94a3b8 !important;
-        color: #ffffff !important;
-        opacity: .75 !important;
+        background: rgba(201,162,39,.45) !important;
+        color: #071426 !important;
+        opacity: .8 !important;
     }
     div[data-testid="stChatInput"] button :is(svg, span) {
-        color: #ffffff !important;
-        fill: #ffffff !important;
+        color: #071426 !important;
+        fill: #071426 !important;
     }
 
-    /* ---------- sidebar: minimal, light ---------- */
+    /* ---------- sidebar: darker navy, gold headings ---------- */
     section[data-testid="stSidebar"] {
-        background: #f4f4f1;
-        border-right: 1px solid var(--line);
+        background: #050f1f !important;
+        border-right: 1px solid var(--gold-line) !important;
+        color: var(--text) !important;
+    }
+    section[data-testid="stSidebar"] > div {
+        background: #050f1f !important;
+        color: var(--text) !important;
     }
     section[data-testid="stSidebar"] .block-container { padding-top: 1.6rem; }
     section[data-testid="stSidebar"] h2 {
-        font-size: .78rem; font-weight: 600; letter-spacing: .14em;
-        text-transform: uppercase; color: var(--ink-faint);
-        margin: 0 0 .7rem;
+        font-size: .78rem; font-weight: 700; letter-spacing: .16em;
+        text-transform: uppercase; color: var(--gold-light) !important;
+        margin: 0 0 .75rem;
     }
+    section[data-testid="stSidebar"] :is(p, li, span, div[data-testid="stMarkdownContainer"]) {
+        color: var(--muted) !important;
+    }
+    section[data-testid="stSidebar"] strong { color: var(--white) !important; }
     section[data-testid="stSidebar"] p,
     section[data-testid="stSidebar"] li {
-        font-size: .9rem; line-height: 1.65; color: var(--ink-soft);
+        font-size: .9rem; line-height: 1.65;
     }
     section[data-testid="stSidebar"] a {
-        color: var(--ink); font-weight: 500;
-        text-decoration: none; border-bottom: 1px solid #cbd5e1;
+        color: var(--gold-light) !important; font-weight: 500;
+        text-decoration: none; border-bottom: 1px solid rgba(201,162,39,.45);
     }
     section[data-testid="stSidebar"] a:hover {
-        color: var(--accent); border-bottom-color: var(--accent);
+        color: var(--white) !important; border-bottom-color: var(--gold-light);
     }
     section[data-testid="stSidebar"] hr {
-        border-color: var(--line); margin: 1.4rem 0;
+        border-color: var(--gold-line) !important; margin: 1.4rem 0;
     }
     .tech-list { list-style: none; padding: 0; margin: 0; }
     .tech-list li {
         display: flex; justify-content: space-between;
-        padding: .42rem 0; border-bottom: 1px solid var(--line);
+        padding: .45rem 0; border-bottom: 1px solid rgba(201,162,39,.18);
         font-size: .88rem;
     }
     .tech-list li:last-child { border-bottom: none; }
-    .tech-list .k { color: var(--ink); font-weight: 500; }
-    .tech-list .v { color: var(--ink-faint); }
+    .tech-list .k { color: var(--white) !important; font-weight: 500; }
+    .tech-list .v { color: var(--gold-light) !important; }
+
+    /* sidebar collapse / expand controls stay visible on dark */
+    button[data-testid="stSidebarCollapseButton"],
+    button[data-testid="stSidebarCollapsedControl"],
+    div[data-testid="stSidebarCollapsedControl"] button {
+        color: var(--gold-light) !important;
+        background: rgba(10,29,56,.85) !important;
+        border: 1px solid var(--gold-line) !important;
+    }
+    button[data-testid="stSidebarCollapseButton"] :is(svg, span),
+    button[data-testid="stSidebarCollapsedControl"] :is(svg, span) {
+        color: var(--gold-light) !important;
+        fill: var(--gold-light) !important;
+    }
 
     /* ---------- footer ---------- */
     .app-footer {
         text-align: center;
         margin-top: 3rem; padding-top: 1.4rem;
-        border-top: 1px solid var(--line);
-        font-size: .84rem; color: var(--ink-faint); line-height: 1.7;
+        border-top: 1px solid var(--gold-line);
+        font-size: .84rem; color: var(--faint) !important; line-height: 1.7;
     }
-    .app-footer .credit { color: var(--ink-soft); font-weight: 500; }
+    .app-footer .credit { color: var(--gold-light) !important; font-weight: 600; }
 
-    /* ---------- responsive ---------- */
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #071426; }
+    ::-webkit-scrollbar-thumb {
+        background: #1c355c; border-radius: 8px;
+        border: 2px solid #071426;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
     @media (max-width: 640px) {
-        .hero h1 { font-size: 2.05rem; }
-        .features { grid-template-columns: 1fr; gap: 1.4rem; }
+        .hero h1 { font-size: 2.15rem; }
+        .features { grid-template-columns: 1fr; gap: .8rem; }
         .brand .sub { display: none; }
         .block-container { padding-left: 1rem; padding-right: 1rem; }
     }
@@ -398,9 +460,9 @@ st.markdown(
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
                      xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M3 19 L9.5 7 L13 13 L15.5 9.5 L21 19 Z"
-                          fill="#ffffff"/>
+                          fill="#c9a227"/>
                     <path d="M9.5 7 L11.2 10.2 L9.5 11.4 L7.9 10.1 Z"
-                          fill="#0e7a5f"/>
+                          fill="#f7f3e8"/>
                 </svg>
             </div>
             <div>
@@ -419,7 +481,7 @@ st.markdown(
     """
     <div class="hero">
         <div class="eyebrow">Official information, instantly</div>
-        <h1>Ask anything about<br>Gilgit-Baltistan</h1>
+        <h1>Ask anything about<br><span class="gold">Gilgit-Baltistan</span></h1>
         <p>Departments, public services, jobs, laws and official
         information — answered in seconds from trusted government
         sources, not guesswork.</p>
