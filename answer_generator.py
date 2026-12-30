@@ -101,7 +101,7 @@ Answer using only the retrieved context, in the same language as the question, m
                     "content": user_prompt,
                 },
             ],
-            temperature=0.1,
+            temperature=0.3,
             max_completion_tokens=400,
         )
 
